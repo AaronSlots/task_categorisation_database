@@ -102,13 +102,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", required=True, help="Azure SQL server FQDN")
     parser.add_argument("--database", default="task_categorisation")
+    parser.add_argument("--migrations-dir", type=Path, default=MIGRATIONS_DIR, help="Directory with the ordered .sql files")
     args = parser.parse_args()
 
     if not re.fullmatch(r"[a-zA-Z0-9.-]+", args.server) or not re.fullmatch(r"[a-zA-Z0-9_]+", args.database):
         parser.error("server and database contain invalid characters")
 
     try:
-        migrations = load_migrations(MIGRATIONS_DIR)
+        migrations = load_migrations(args.migrations_dir.resolve())
         with DefaultAzureCredential() as credential:
             token = credential.get_token(SQL_SCOPE).token.encode("utf-16-le")
         token_struct = struct.pack("<I", len(token)) + token
