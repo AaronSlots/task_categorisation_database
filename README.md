@@ -4,15 +4,11 @@ The database is Azure SQL Database. [001_initial.sql](migrations/001_initial.sql
 
 - `roles`: user-owned roles with a positive priority; a lower number is a higher priority.
 - `goals`: each goal belongs to exactly one role of the same user. A role can have many goals.
-- `tasks`: optionally linked to a goal of the same user. The urgency and importance flags identify the quadrant.
+- `tasks`: optionally linked to a goal of the same user. The scheduling columns (`duration_minutes`, `calendar_event_id`, `calendar_web_link`, `schedule_modified_at`) link a task to its Microsoft calendar event. The urgency and importance flags identify the quadrant.
 
 Each table uses a composite `(user_id, id)` primary key of GUIDs. Composite foreign keys reject references to another user. This prepares the schema for possible future sharding, but **does not distribute data or authorize users**. The API must authenticate users and scope every query to the authenticated user; access to the database alone is not tenant isolation. Azure SQL sharding requires separate databases, routing and a data-migration strategy.
 
 All three tables have a nullable `deleted_at` timestamp. Soft-delete by setting it; only the selected record changes. Related records and references remain, including references to soft-deleted records. The API must filter deleted records and decide how to display their retained references. Physical deletes of referenced roles or goals are blocked by foreign keys; soft deletion is not automatically enforced by the database.
-
-[002_task_calendar.sql](migrations/002_task_calendar.sql) adds `duration_minutes`, `calendar_event_id` and `calendar_web_link` to `tasks`.
-
-[003_task_schedule_modified.sql](migrations/003_task_schedule_modified.sql) adds ``schedule_modified_at`` for last-writer-wins calendar sync.
 
 ## Run migrations
 
