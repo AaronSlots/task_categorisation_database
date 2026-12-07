@@ -10,6 +10,8 @@ Each table uses a composite `(user_id, id)` primary key of GUIDs. Composite fore
 
 All three tables have a nullable `deleted_at` timestamp. Soft-delete by setting it; only the selected record changes. Related records and references remain, including references to soft-deleted records. The API must filter deleted records and decide how to display their retained references. Physical deletes of referenced roles or goals are blocked by foreign keys; soft deletion is not automatically enforced by the database.
 
+[002_task_calendar.sql](migrations/002_task_calendar.sql) adds `duration_minutes`, `calendar_event_id` and `calendar_web_link` to `tasks`.
+
 ## Run migrations
 
 Deploy the [infrastructure](../infrastructure/README.md) first. Use a machine with private network and DNS access to the SQL private endpoint, Python, [Microsoft ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server), and an Entra identity authorized to create tables and indexes. An Entra SQL administrator can run the initial migration; use a separate least-privilege migration identity for automation. Azure resource permissions alone do not grant database access.
